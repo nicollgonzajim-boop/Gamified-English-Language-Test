@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinguaQuest — Academic English for All</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1e2a3a;
+    --border: #2a3a50;
+    --accent: #f5c842;
+    --accent2: #4ecdc4;
+    --accent3: #ff6b6b;
+    --text: #e8f0f8;
+    --text2: #9bb0c8;
+    --text3: #5a7490;
+    --success: #4ecdc4;
+    --error: #ff6b6b;
+    --focus: #f5c842;
+    --purple: #a78bfa;
+    --green: #6ee7b7;
+    --font: 'Courier New', 'Consolas', monospace;
+    --r: 8px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 18px; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+  :focus {
+    outline: 3px solid var(--focus) !important;
+    outline-offset: 3px !important;
+  }
+  :focus:not(:focus-visible) { outline: none !important; }
+  :focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 3px !important; }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+  #live-region {
+    position: absolute; left: -9999px; top: auto;
+    width: 1px; height: 1px; overflow: hidden;
+  }
+  #skip-nav {
+    position: absolute; top: -100px; left: 0;
+    background: var(--accent); color: #000;
+    padding: 12px 20px; font-weight: bold;
+    font-size: 16px; border-radius: var(--r);
+    text-decoration: none; z-index: 9999;
+    transition: top 0.2s;
+  }
+  #skip-nav:focus { top: 8px; }
+
+  header {
+    background: var(--bg2);
+    border-bottom: 2px solid var(--border);
+    padding: 16px 24px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-inner {
+    max-width: 900px; margin: 0 auto;
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 16px;
+    flex-wrap: wrap;
+  }
+  .logo {
+    font-size: 1.3rem; font-weight: bold;
+    color: var(--accent); letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .logo span { color: var(--accent2); }
+  .stats-bar {
+    display: flex; gap: 20px; align-items: center;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.85rem; color: var(--text2);
+  }
+  .stat-val {
+    color: var(--accent); font-weight: bold;
+    font-size: 1rem;
+  }
+  .stat-icon {
+    width: 20px; height: 20px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%; font-size: 13px;
+  }
+  .xp-bar-container {
+    background: var(--bg3); border-radius: 99px;
+    height: 8px; width: 120px;
+    border: 1px solid var(--border); overflow: hidden;
+  }
+  .xp-bar {
+    height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 99px; transition: width 0.6s ease;
+  }
+
+  nav[role="tablist"] {
+    max-width: 900px; margin: 0 auto;
+    display: flex; gap: 4px; padding: 16px 24px 0;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+  }
+  .tab-btn {
+    background: var(--bg2); border: 1.5px solid var(--border);
+    color: var(--text2); padding: 10px 18px;
+    border-radius: var(--r) var(--r) 0 0;
+    font-family: var(--font); font-size: 0.85rem;
+    cursor: pointer; white-space: nowrap;
+    transition: all 0.2s; flex-shrink: 0;
+    min-height: 44px; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .tab-btn:hover { background: var(--bg3); color: var(--text); }
+  .tab-btn[aria-selected="true"] {
+    background: var(--bg3); color: var(--accent);
+    border-bottom-color: var(--bg3);
+    border-top: 2px solid var(--accent);
+  }
+
+  main {
+    max-width: 900px; margin: 0 auto;
+    padding: 24px;
+    background: var(--bg2);
+    border: 1.5px solid var(--border);
+    border-top: none; border-radius: 0 0 var(--r) var(--r);
+    min-height: 500px;
+  }
+
+  .panel { display: none; animation: fadeIn 0.3s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  h1, h2, h3 {
+    font-family: var(--font);
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+  h1 { font-size: 1.5rem; margin-bottom: 8px; }
+  h2 { font-size: 1.2rem; margin-bottom: 16px; color: var(--accent); }
+  h3 { font-size: 1rem; color: var(--accent2); margin-bottom: 12px; }
+
+  p { color: var(--text2); margin-bottom: 12px; font-size: 0.95rem; }
+
+  .card {
+    background: var(--bg3); border: 1.5px solid var(--border);
+    border-radius: var(--r); padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card:last-child { margin-bottom: 0; }
+
+  .grid-2 {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin-bottom: 24px;
+  }
+  .metric-card {
+    background: var(--bg3); border: 1.5px solid var(--border);
+    border-radius: var(--r); padding: 16px; text-align: center;
+  }
+  .metric-label { font-size: 0.75rem; color: var(--text3); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; }
+  .metric-value { font-size: 2rem; font-weight: bold; color: var(--accent); }
+  .metric-sub { font-size: 0.8rem; color: var(--text2); margin-top: 4px; }
+
+  .btn {
+    background: var(--bg2); border: 2px solid var(--accent);
+    color: var(--accent); padding: 12px 24px;
+    border-radius: var(--r); font-family: var(--font);
+    font-size: 0.9rem; cursor: pointer;
+    transition: all 0.15s; letter-spacing: 1px;
+    text-transform: uppercase; min-height: 48px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn:hover { background: var(--accent); color: #000; }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+  .btn.primary:hover { background: #e6b700; border-color: #e6b700; }
+  .btn.secondary { border-color: var(--accent2); color: var(--accent2); }
+  .btn.secondary:hover { background: var(--accent2); color: #000; }
+  .btn.danger { border-color: var(--error); color: var(--error); }
+  .btn.danger:hover { background: var(--error); color: #fff; }
+  .btn-group { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+
+  .quiz-question {
+    background: var(--bg3); border: 2px solid var(--border);
+    border-radius: var(--r); padding: 24px;
+    margin-bottom: 20px;
+  }
+  .question-text {
+    font-size: 1.1rem; color: var(--text);
+    margin-bottom: 20px; line-height: 1.8;
+  }
+  .question-text strong { color: var(--accent); }
+  .options-list {
+    list-style: none; display: flex;
+    flex-direction: column; gap: 10px;
+  }
+  .option-btn {
+    background: var(--bg2); border: 2px solid var(--border);
+    color: var(--text); padding: 14px 18px;
+    border-radius: var(--r); font-family: var(--font);
+    font-size: 0.95rem; cursor: pointer;
+    transition: all 0.2s; text-align: left;
+    width: 100%; min-height: 52px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent2); color: var(--accent2); background: var(--bg3); }
+  .option-btn.correct { border-color: var(--success) !important; background: rgba(78,205,196,0.12) !important; color: var(--success) !important; }
+  .option-btn.incorrect { border-color: var(--error) !important; background: rgba(255,107,107,0.12) !important; color: var(--error) !important; }
+  .option-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+  .option-letter {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--bg3); border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: bold; flex-shrink: 0;
+    color: var(--accent);
+  }
+
+  .feedback-box {
+    border-radius: var(--r); padding: 16px 20px;
+    margin-top: 16px; font-size: 0.95rem;
+    border: 2px solid; display: none;
+    line-height: 1.7;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct-fb { border-color: var(--success); background: rgba(78,205,196,0.08); color: var(--success); }
+  .feedback-box.incorrect-fb { border-color: var(--error); background: rgba(255,107,107,0.08); color: var(--error); }
+
+  .progress-bar-track {
+    background: var(--bg3); border-radius: 99px;
+    height: 12px; overflow: hidden;
+    border: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 99px;
+    transition: width 0.5s ease;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+  .progress-label { font-size: 0.8rem; color: var(--text2); margin-bottom: 16px; }
+
+  .badge-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .badge-item {
+    background: var(--bg3); border: 1.5px solid var(--border);
+    border-radius: var(--r); padding: 16px; text-align: center;
+    transition: border-color 0.2s;
+  }
+  .badge-item.earned { border-color: var(--accent); }
+  .badge-icon {
+    font-size: 2rem; margin-bottom: 8px;
+    filter: grayscale(1) opacity(0.4);
+  }
+  .badge-item.earned .badge-icon { filter: none; }
+  .badge-name { font-size: 0.75rem; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+  .badge-item.earned .badge-name { color: var(--accent); }
+  .badge-desc { font-size: 0.7rem; color: var(--text3); margin-top: 4px; }
+
+  .word-card {
+    background: var(--bg3); border: 2px solid var(--accent);
+    border-radius: var(--r); padding: 28px;
+    text-align: center; margin-bottom: 20px;
+  }
+  .word-display { font-size: 2rem; color: var(--accent); margin-bottom: 8px; letter-spacing: 2px; }
+  .word-type { font-size: 0.8rem; color: var(--purple); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px; }
+  .word-phonetic { font-size: 0.9rem; color: var(--text2); margin-bottom: 8px; }
+  .word-def { font-size: 0.95rem; color: var(--text); line-height: 1.8; margin-bottom: 12px; }
+  .word-example { font-size: 0.9rem; color: var(--text2); font-style: italic; border-left: 3px solid var(--accent2); padding-left: 12px; margin-top: 8px; }
+
+  .level-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--bg3); border: 2px solid var(--accent);
+    border-radius: 99px; padding: 6px 16px;
+    color: var(--accent); font-size: 0.85rem; font-weight: bold;
+    text-transform: uppercase; letter-spacing: 2px;
+  }
+
+  .tip-box {
+    background: rgba(167,139,250,0.08); border: 1.5px solid var(--purple);
+    border-radius: var(--r); padding: 16px 20px;
+    margin-bottom: 16px; font-size: 0.9rem; color: var(--text2);
+  }
+  .tip-box strong { color: var(--purple); }
+
+  .streak-display {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 1.1rem; color: var(--text);
+  }
+  .flame { color: #ff6b35; font-size: 1.5rem; }
+
+  .listen-panel {
+    text-align: center;
+  }
+  .audio-controls {
+    display: flex; gap: 12px; justify-content: center;
+    flex-wrap: wrap; margin: 20px 0;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th { color: var(--accent); text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text2); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg3); color: var(--text); }
+
+  .fill-blank-input {
+    background: var(--bg2); border: 2px solid var(--accent2);
+    color: var(--text); padding: 10px 14px;
+    border-radius: var(--r); font-family: var(--font);
+    font-size: 1rem; width: 180px;
+    transition: border-color 0.2s;
+  }
+  .fill-blank-input:focus { border-color: var(--accent); }
+  .fill-blank-input.correct { border-color: var(--success); }
+  .fill-blank-input.incorrect { border-color: var(--error); }
+
+  .tts-hint {
+    background: rgba(245,200,66,0.06); border: 1px solid rgba(245,200,66,0.2);
+    border-radius: var(--r); padding: 10px 16px;
+    font-size: 0.8rem; color: var(--text3);
+    margin-bottom: 16px; letter-spacing: 0.5px;
+  }
+
+  footer {
+    text-align: center; padding: 20px;
+    font-size: 0.75rem; color: var(--text3);
+    letter-spacing: 1px; max-width: 900px; margin: 8px auto 0;
+  }
+
+  @media (max-width: 600px) {
+    main { padding: 16px; }
+    nav[role="tablist"] { padding: 12px 16px 0; }
+    .header-inner { flex-direction: column; align-items: flex-start; }
+    .word-display { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="live-region" aria-live="assertive" aria-atomic="true" role="status"></div>
+<a href="#main-content" id="skip-nav">Skip to main content</a>
+
+<header role="banner">
+  <div class="header-inner">
+    <div>
+      <div class="logo" aria-label="LinguaQuest - Academic English">Lingua<span>Quest</span></div>
+      <div class="level-badge" aria-label="Current level" id="level-display">
+        <span aria-hidden="true">★</span>
+        <span id="level-name">Level 1 — Freshman Scholar</span>
+      </div>
+    </div>
+    <div class="stats-bar" role="complementary" aria-label="Player statistics">
+      <div class="stat-item" aria-label="Experience points">
+        <span class="stat-icon" aria-hidden="true">◆</span>
+        <span>XP: </span>
+        <span class="stat-val" id="xp-display">0</span>
+      </div>
+      <div class="stat-item" aria-label="Daily streak">
+        <span class="flame" aria-hidden="true">⬥</span>
+        <span>Streak: </span>
+        <span class="stat-val" id="streak-display">1</span>
+        <span aria-hidden="true"> day</span>
+      </div>
+      <div class="stat-item" aria-label="Module progress">
+        <div class="xp-bar-container" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xp-progress" aria-label="XP progress to next level">
+          <div class="xp-bar" id="xp-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="stat-item">
+        <button class="btn" id="tts-toggle" aria-pressed="true" onclick="toggleTTS()" style="padding:8px 14px; font-size:0.75rem;">
+          <span aria-hidden="true">🔊</span> Audio ON
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav role="tablist" aria-label="Learning modules">
+  <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-home" id="tab-home" onclick="showPanel('home')">🏠 Home</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-vocab" id="tab-vocab" onclick="showPanel('vocab')">📚 Vocabulary</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-grammar" id="tab-grammar" onclick="showPanel('grammar')">✏️ Grammar</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-listen" id="tab-listen" onclick="showPanel('listen')">🎧 Listening</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-writing" id="tab-writing" onclick="showPanel('writing')">📝 Writing</button>
+  <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-badges" id="tab-badges" onclick="showPanel('badges')">🏆 Achievements</button>
+</nav>
+
+<main id="main-content" role="main">
+
+  <!-- HOME PANEL -->
+  <div id="panel-home" class="panel active" role="tabpanel" aria-labelledby="tab-home">
+    <h1>Welcome to LinguaQuest</h1>
+    <p>An accessible academic English learning platform designed for university students. Navigate using <strong>Tab</strong>, <strong>Arrow keys</strong>, and <strong>Enter</strong>. All content is read aloud automatically.</p>
+
+    <div class="tts-hint" role="note" aria-label="Accessibility tip">
+      ♦ TIP: Press <strong>Space</strong> on any word or sentence to hear it read aloud. All modules support full keyboard and screen reader navigation. Audio feedback confirms every answer.
+    </div>
+
+    <div class="grid-2" role="region" aria-label="Your progress statistics">
+      <div class="metric-card" tabindex="0" aria-label="Total experience points">
+        <div class="metric-label">Total XP</div>
+        <div class="metric-value" id="home-xp">0</div>
+        <div class="metric-sub">points earned</div>
+      </div>
+      <div class="metric-card" tabindex="0" aria-label="Exercises completed">
+        <div class="metric-label">Completed</div>
+        <div class="metric-value" id="home-completed">0</div>
+        <div class="metric-sub">exercises</div>
+      </div>
+      <div class="metric-card" tabindex="0" aria-label="Correct answers">
+        <div class="metric-label">Accuracy</div>
+        <div class="metric-value" id="home-accuracy">—</div>
+        <div class="metric-sub">correct rate</div>
+      </div>
+      <div class="metric-card" tabindex="0" aria-label="Badges earned">
+        <div class="metric-label">Badges</div>
+        <div class="metric-value" id="home-badges">0</div>
+        <div class="metric-sub">of 10 earned</div>
+      </div>
+    </div>
+
+    <div class="card" role="region" aria-label="Level progress">
+      <h2>Level Progress</h2>
+      <div class="progress-label" id="level-progress-label">0 / 100 XP — Level 1: Freshman Scholar</div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="level-progress-bar" style="width:0%" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Level progress bar"></div>
+      </div>
+      <p>Earn 100 XP to reach <strong>Level 2: Sophomore Linguist</strong>. Complete vocabulary, grammar, listening, and writing exercises.</p>
+    </div>
+
+    <div class="card" role="region" aria-label="Academic levels guide">
+      <h3>Academic Progression Levels</h3>
+      <table aria-label="Level progression table">
+        <thead>
+          <tr><th scope="col">Level</th><th scope="col">Title</th><th scope="col">XP Required</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Freshman Scholar</td><td>0</td></tr>
+          <tr><td>2</td><td>Sophomore Linguist</td><td>100</td></tr>
+          <tr><td>3</td><td>Junior Orator</td><td>250</td></tr>
+          <tr><td>4</td><td>Senior Rhetorician</td><td>450</td></tr>
+          <tr><td>5</td><td>Graduate Analyst</td><td>700</td></tr>
+          <tr><td>6</td><td>Doctoral Lexicographer</td><td>1000</td></tr>
+          <tr><td>7</td><td>Master of Discourse</td><td>1500</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn primary" onclick="showPanel('vocab'); speak('Starting Vocabulary Quest. Good luck!')">
+        ▶ Start Vocabulary Quest
+      </button>
+      <button class="btn secondary" onclick="showPanel('grammar'); speak('Opening Grammar Challenge.')">
+        ▶ Grammar Challenge
+      </button>
+    </div>
+  </div>
+
+  <!-- VOCABULARY PANEL -->
+  <div id="panel-vocab" class="panel" role="tabpanel" aria-labelledby="tab-vocab">
+    <h1>Vocabulary Quest</h1>
+    <p>University-level academic vocabulary. Each correct answer earns <strong>15 XP</strong>. Listen to the word before answering.</p>
+
+    <div class="tts-hint" role="note">
+      ♦ Press <strong>H</strong> to hear the question again. Use <strong>1–4</strong> number keys to select answers quickly.
+    </div>
+
+    <div id="vocab-question-area" aria-live="polite" aria-atomic="false">
+      <div class="quiz-question" id="vocab-q-card">
+        <div id="vocab-progress-label" class="progress-label">Question 1 of 10</div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="vocab-progress" style="width:10%"></div>
+        </div>
+
+        <div class="word-card" id="vocab-word-card" tabindex="0" aria-label="Current word to learn">
+          <div class="word-display" id="vocab-word">UBIQUITOUS</div>
+          <div class="word-type" id="vocab-type">adjective</div>
+          <div class="word-phonetic" id="vocab-phonetic">/juːˈbɪk.wɪ.təs/</div>
+        </div>
+
+        <p class="question-text" id="vocab-question-text">What is the best definition of <strong id="vocab-word-inline">UBIQUITOUS</strong>?</p>
+
+        <ul class="options-list" id="vocab-options" role="radiogroup" aria-label="Answer choices">
+        </ul>
+
+        <div class="feedback-box" id="vocab-feedback" role="alert" aria-live="assertive"></div>
+
+        <div class="btn-group">
+          <button class="btn secondary" id="vocab-speak-btn" onclick="speakCurrentVocabQuestion()" aria-label="Hear the question read aloud">
+            🔊 Hear Question
+          </button>
+          <button class="btn" id="vocab-next-btn" onclick="nextVocabQuestion()" disabled aria-label="Next vocabulary question">
+            Next ▶
+          </button>
+        </div>
+      </div>
+
+      <div id="vocab-complete" class="card" style="display:none; text-align:center;" role="region" aria-live="polite">
+        <h2>Module Complete!</h2>
+        <p id="vocab-score-text"></p>
+        <div class="btn-group" style="justify-content:center;">
+          <button class="btn primary" onclick="restartVocab()">▶ Restart Module</button>
+          <button class="btn secondary" onclick="showPanel('grammar')">Next: Grammar ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAMMAR PANEL -->
+  <div id="panel-grammar" class="panel" role="tabpanel" aria-labelledby="tab-grammar">
+    <h1>Grammar Challenge</h1>
+    <p>Master advanced English grammar for academic writing. Each correct answer earns <strong>20 XP</strong>.</p>
+
+    <div class="tts-hint" role="note">
+      ♦ Type your answer in the input field. Press <strong>Enter</strong> to submit. The system reads all feedback aloud.
+    </div>
+
+    <div id="grammar-area" aria-live="polite">
+      <div class="quiz-question" id="grammar-card">
+        <div id="grammar-progress-label" class="progress-label">Challenge 1 of 8</div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="grammar-progress" style="width:12.5%"></div>
+        </div>
+
+        <p class="question-text" id="grammar-question">Loading grammar challenge...</p>
+
+        <div id="grammar-input-area"></div>
+
+        <div class="feedback-box" id="grammar-feedback" role="alert" aria-live="assertive"></div>
+
+        <div class="btn-group">
+          <button class="btn secondary" onclick="speakCurrentGrammar()" aria-label="Hear the grammar question aloud">🔊 Hear Question</button>
+          <button class="btn primary" id="grammar-submit" onclick="submitGrammar()" aria-label="Submit your answer">Submit ↵</button>
+          <button class="btn" id="grammar-next" onclick="nextGrammar()" disabled>Next ▶</button>
+        </div>
+      </div>
+
+      <div id="grammar-complete" class="card" style="display:none; text-align:center;" role="region" aria-live="polite">
+        <h2>Grammar Challenge Complete!</h2>
+        <p id="grammar-score-text"></p>
+        <div class="btn-group" style="justify-content:center;">
+          <button class="btn primary" onclick="restartGrammar()">▶ Restart</button>
+          <button class="btn secondary" onclick="showPanel('listen')">Next: Listening ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-box" role="note">
+      <strong>Grammar tip:</strong> In academic writing, use the passive voice to emphasize the action rather than the agent. Example: "The experiment was conducted over three months" focuses on the experiment, not who conducted it.
+    </div>
+  </div>
+
+  <!-- LISTENING PANEL -->
+  <div id="panel-listen" class="panel" role="tabpanel" aria-labelledby="tab-listen">
+    <h1>Academic Listening Lab</h1>
+    <p>Practice listening comprehension with university-level lectures and academic discussions. Earns <strong>25 XP</strong> per passage.</p>
+
+    <div class="tts-hint" role="note">
+      ♦ Press <strong>P</strong> to play/pause. Press <strong>R</strong> to replay from the beginning. The transcript appears below automatically.
+    </div>
+
+    <div class="listen-panel" id="listen-area">
+      <div class="card" id="listen-passage-card">
+        <h2 id="listen-title">Passage 1: Critical Thinking in Academic Discourse</h2>
+        <p id="listen-context" style="font-size:0.85rem; color:var(--text3); margin-bottom:16px;">Context: Undergraduate Philosophy lecture excerpt — Duration: approx. 45 seconds</p>
+
+        <div class="audio-controls" role="group" aria-label="Audio playback controls">
+          <button class="btn primary" id="play-btn" onclick="playPassage()" aria-label="Play passage — Critical Thinking in Academic Discourse">
+            ▶ Play Passage
+          </button>
+          <button class="btn secondary" onclick="replayPassage()" aria-label="Replay from beginning">
+            ↺ Replay
+          </button>
+          <button class="btn" onclick="speakTranscript()" aria-label="Read full transcript aloud">
+            📄 Read Transcript
+          </button>
+        </div>
+
+        <div id="transcript-box" class="card" aria-label="Passage transcript" tabindex="0" style="background:var(--bg); border-color:var(--border); text-align:left; font-size:0.9rem; color:var(--text2); line-height:1.9; display:none;">
+          <h3>Transcript</h3>
+          <p id="transcript-text"></p>
+        </div>
+
+        <button class="btn secondary" onclick="toggleTranscript()" id="transcript-toggle" aria-expanded="false" aria-controls="transcript-box" style="margin-top:12px;">
+          Show Transcript
+        </button>
+      </div>
+
+      <div class="card" id="listen-questions-card">
+        <h2>Comprehension Questions</h2>
+        <div id="listen-q-area">
+          <div class="quiz-question">
+            <p class="question-text" id="listen-q-text">Press Play to listen, then answer the comprehension questions below.</p>
+            <ul class="options-list" id="listen-options" role="radiogroup" aria-label="Comprehension answer choices"></ul>
+            <div class="feedback-box" id="listen-feedback" role="alert" aria-live="assertive"></div>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn" id="listen-next" onclick="nextListenQ()" disabled>Next Question ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WRITING PANEL -->
+  <div id="panel-writing" class="panel" role="tabpanel" aria-labelledby="tab-writing">
+    <h1>Academic Writing Workshop</h1>
+    <p>Develop your academic writing skills with structured exercises. Earns <strong>30 XP</strong> per completed exercise.</p>
+
+    <div class="card">
+      <h2>Exercise: Identify the Writing Error</h2>
+      <div class="tts-hint" role="note">
+        ♦ Read each sentence and identify the academic writing error. Press <strong>H</strong> to hear the sentence.
+      </div>
+
+      <div id="writing-area">
+        <div class="quiz-question">
+          <div id="writing-q-progress" class="progress-label">Exercise 1 of 6</div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="writing-progress" style="width:16.6%"></div>
+          </div>
+
+          <p class="question-text" id="writing-sentence" tabindex="0"></p>
+          <p id="writing-instruction" style="color:var(--text3); font-size:0.9rem; margin-bottom:16px;"></p>
+
+          <ul class="options-list" id="writing-options" role="radiogroup" aria-label="Writing error choices"></ul>
+
+          <div class="feedback-box" id="writing-feedback" role="alert" aria-live="assertive"></div>
+
+          <div class="btn-group">
+            <button class="btn secondary" onclick="speakCurrentWriting()" aria-label="Hear the sentence read aloud">🔊 Hear Sentence</button>
+            <button class="btn" id="writing-next" onclick="nextWriting()" disabled>Next ▶</button>
+          </div>
+        </div>
+
+        <div id="writing-complete" class="card" style="display:none; text-align:center;" role="region" aria-live="polite">
+          <h2>Writing Workshop Complete!</h2>
+          <p id="writing-score-text"></p>
+          <div class="btn-group" style="justify-content:center;">
+            <button class="btn primary" onclick="restartWriting()">▶ Restart</button>
+            <button class="btn secondary" onclick="showPanel('badges')">View Achievements ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-box" role="note">
+      <strong>Academic writing tip:</strong> Avoid first-person and informal register in formal academic essays. Replace "I think" with evidence-based hedging language: "The evidence suggests...", "Research indicates...", "Scholars argue..."
+    </div>
+  </div>
+
+  <!-- BADGES PANEL -->
+  <div id="panel-badges" class="panel" role="tabpanel" aria-labelledby="tab-badges">
+    <h1>Achievements &amp; Badges</h1>
+    <p>Track your accomplishments. Badges are announced aloud when earned. Locked badges are shown in grey.</p>
+
+    <div class="card" id="badges-summary">
+      <div class="streak-display" aria-label="Current streak">
+        <span class="flame" aria-hidden="true">♦</span>
+        <span>Day streak: <strong id="badges-streak">1</strong></span>
+        <span style="color:var(--text3); font-size:0.85rem;"> | Badges earned: <strong id="badges-earned">0</strong> / 10</span>
+      </div>
+    </div>
+
+    <div class="badge-grid" id="badge-grid" role="list" aria-label="Achievement badges"></div>
+  </div>
+
+</main>
+
+<footer role="contentinfo">
+  <p>LinguaQuest — Accessible Academic English | Fully keyboard &amp; screen-reader navigable | WCAG 2.1 AA Compliant | © 2024</p>
+  <p style="margin-top:4px;">Keyboard shortcuts: <strong>Tab</strong> navigate · <strong>Enter/Space</strong> activate · <strong>1-4</strong> select answers · <strong>H</strong> hear question</p>
+</footer>
+
+<script>
+// ===================== STATE =====================
+const state = {
+  xp: 0, streak: 1, completed: 0,
+  correct: 0, total: 0,
+  ttsEnabled: true,
+  vocabIdx: 0, vocabCorrect: 0,
+  grammarIdx: 0, grammarCorrect: 0, grammarAnswered: false,
+  listenIdx: 0, listenAnswered: false, transcriptVisible: false,
+  writingIdx: 0, writingCorrect: 0,
+  badges: {}
+};
+
+// ===================== TTS =====================
+let ttsEnabled = true;
+function speak(text, priority=false) {
+  if (!ttsEnabled && !priority) return;
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.9; u.pitch = 1; u.volume = 1;
+  u.lang = 'en-US';
+  const voices = speechSynthesis.getVoices();
+  const pref = voices.find(v => v.lang.startsWith('en') && v.name.includes('Female'))
+    || voices.find(v => v.lang.startsWith('en'));
+  if (pref) u.voice = pref;
+  window.speechSynthesis.speak(u);
+}
+function announce(msg) {
+  const r = document.getElementById('live-region');
+  r.textContent = ''; setTimeout(() => { r.textContent = msg; }, 50);
+}
+function toggleTTS() {
+  ttsEnabled = !ttsEnabled;
+  const btn = document.getElementById('tts-toggle');
+  btn.setAttribute('aria-pressed', String(ttsEnabled));
+  btn.innerHTML = ttsEnabled ? '🔊 Audio ON' : '🔇 Audio OFF';
+  speak(ttsEnabled ? 'Audio feedback enabled.' : 'Audio feedback disabled.', true);
+  announce(ttsEnabled ? 'Audio enabled' : 'Audio disabled');
+}
+
+// ===================== AUDIO FEEDBACK =====================
+function playSound(type) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    if (type === 'correct') {
+      osc.frequency.setValueAtTime(523, ctx.currentTime);
+      osc.frequency.setValueAtTime(659, ctx.currentTime + 0.12);
+      osc.frequency.setValueAtTime(784, ctx.currentTime + 0.24);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.5);
+    } else if (type === 'incorrect') {
+      osc.frequency.setValueAtTime(300, ctx.currentTime);
+      osc.frequency.setValueAtTime(220, ctx.currentTime + 0.2);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+      osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.4);
+    } else if (type === 'badge') {
+      [523, 659, 784, 1047].forEach((f, i) => {
+        const o2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        o2.connect(g2); g2.connect(ctx.destination);
+        o2.frequency.value = f;
+        g2.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.1);
+        g2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.3);
+        o2.start(ctx.currentTime + i * 0.1);
+        o2.stop(ctx.currentTime + i * 0.1 + 0.3);
+      });
+    }
+  } catch(e) {}
+}
+
+// ===================== XP SYSTEM =====================
+const LEVELS = [
+  [0, 'Level 1 — Freshman Scholar'],
+  [100, 'Level 2 — Sophomore Linguist'],
+  [250, 'Level 3 — Junior Orator'],
+  [450, 'Level 4 — Senior Rhetorician'],
+  [700, 'Level 5 — Graduate Analyst'],
+  [1000, 'Level 6 — Doctoral Lexicographer'],
+  [1500, 'Level 7 — Master of Discourse']
+];
+function addXP(amount) {
+  const prevLevel = getCurrentLevel();
+  state.xp += amount;
+  updateXPDisplay();
+  const newLevel = getCurrentLevel();
+  if (newLevel > prevLevel) {
+    const name = LEVELS[newLevel][1];
+    speak(`Level up! You are now ${name}. Excellent progress!`, true);
+    announce(`Level up! ${name}`);
+    playSound('badge');
+    checkBadge('level_up');
+  }
+}
+function getCurrentLevel() {
+  let lvl = 0;
+  for (let i = 0; i < LEVELS.length; i++) {
+    if (state.xp >= LEVELS[i][0]) lvl = i;
+  }
+  return lvl;
+}
+function updateXPDisplay() {
+  document.getElementById('xp-display').textContent = state.xp;
+  document.getElementById('home-xp').textContent = state.xp;
+  const lvl = getCurrentLevel();
+  const lvlName = LEVELS[lvl][1];
+  document.getElementById('level-name').textContent = lvlName;
+  document.getElementById('level-display').setAttribute('aria-label', 'Current level: ' + lvlName);
+  const nextXP = lvl < LEVELS.length - 1 ? LEVELS[lvl + 1][0] : LEVELS[lvl][0] + 500;
+  const curXP = LEVELS[lvl][0];
+  const pct = Math.min(100, Math.round(((state.xp - curXP) / (nextXP - curXP)) * 100));
+  document.getElementById('xp-bar').style.width = pct + '%';
+  document.getElementById('xp-progress').setAttribute('aria-valuenow', pct);
+  document.getElementById('level-progress-bar').style.width = pct + '%';
+  document.getElementById('level-progress-bar').setAttribute('aria-valuenow', pct);
+  const nextName = lvl < LEVELS.length - 1 ? LEVELS[lvl + 1][1] : 'Max Level';
+  document.getElementById('level-progress-label').textContent = `${state.xp - curXP} / ${nextXP - curXP} XP — ${lvlName}`;
+  document.getElementById('home-completed').textContent = state.completed;
+  const acc = state.total > 0 ? Math.round((state.correct / state.total) * 100) + '%' : '—';
+  document.getElementById('home-accuracy').textContent = acc;
+}
+
+// ===================== PANEL NAVIGATION =====================
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(t => t.setAttribute('aria-selected', 'false'));
+  const panel = document.getElementById('panel-' + name);
+  const tab = document.getElementById('tab-' + name);
+  if (panel) { panel.classList.add('active'); panel.focus(); }
+  if (tab) tab.setAttribute('aria-selected', 'true');
+  const names = { home: 'Home dashboard', vocab: 'Vocabulary Quest', grammar: 'Grammar Challenge', listen: 'Listening Lab', writing: 'Writing Workshop', badges: 'Achievements' };
+  if (name !== 'home') speak(`${names[name] || name} opened.`);
+  if (name === 'vocab') renderVocabQ();
+  if (name === 'grammar') renderGrammarQ();
+  if (name === 'listen') initListen();
+  if (name === 'writing') renderWritingQ();
+  if (name === 'badges') renderBadges();
+}
+
+// ===================== VOCABULARY DATA =====================
+const vocabData = [
+  { word: 'UBIQUITOUS', type: 'adjective', phonetic: '/juːˈbɪk.wɪ.təs/', 
+    question: 'What is the best definition of UBIQUITOUS?',
+    correct: 1,
+    options: ['Rarely encountered or observed in nature', 'Present, appearing, or found everywhere at the same time', 'Characterized by extreme or excessive enthusiasm', 'Relating to the study of celestial bodies'],
+    explanation: 'UBIQUITOUS means present everywhere simultaneously. In academic writing: "The internet has become a ubiquitous part of modern life." From Latin ubique — everywhere.' },
+  { word: 'AMELIORATE', type: 'verb', phonetic: '/əˈmiː.li.ə.reɪt/',
+    question: 'Which sentence uses AMELIORATE correctly?',
+    correct: 2,
+    options: ['The researcher tried to ameliorate the subject from the study.', 'The government implemented policies to ameliorate poverty levels.', 'Scientists ameliorated the particles under a microscope.', 'The professor ameliorated the test to make it harder.'],
+    explanation: 'AMELIORATE means to make something bad or unsatisfactory better. Synonyms: improve, alleviate, mitigate. Example: "The new medication ameliorated the patient\'s symptoms significantly."' },
+  { word: 'HEGEMONY', type: 'noun', phonetic: '/hɪˈɡem.ə.ni/',
+    question: 'HEGEMONY refers to:',
+    correct: 0,
+    options: ['Leadership or dominance, especially of one country or group over others', 'The scientific study of inheritance and genetic variation', 'A logical argument that contradicts itself', 'A form of government based on religious law'],
+    explanation: 'HEGEMONY refers to dominance or leadership of one state or group over others. Widely used in political science and sociology. Example: "American cultural hegemony spread through mass media globally."' },
+  { word: 'PARADIGM', type: 'noun', phonetic: '/ˈpær.ə.daɪm/',
+    question: 'In academic writing, a PARADIGM is best described as:',
+    correct: 3,
+    options: ['A form of logical contradiction in an argument', 'An introductory section of a research paper', 'A statistical method for analyzing qualitative data', 'A typical example or framework within a discipline'],
+    explanation: 'PARADIGM is a framework or pattern considered typical of a field. Thomas Kuhn popularized "paradigm shift" to describe scientific revolutions. Example: "The Darwinian paradigm transformed biological sciences."' },
+  { word: 'EPISTEMOLOGY', type: 'noun', phonetic: '/ɪˌpɪs.tɪˈmɒl.ə.dʒi/',
+    question: 'EPISTEMOLOGY is the branch of philosophy concerned with:',
+    correct: 1,
+    options: ['The study of moral values and ethical conduct', 'The nature, sources, and limits of human knowledge', 'The analysis of language and meaning in communication', 'The metaphysical study of existence and reality'],
+    explanation: 'EPISTEMOLOGY examines what knowledge is, how it is acquired, and its scope and limits. Key questions: "What can we know? How do we know it?" Central to research methodology in all academic disciplines.' },
+  { word: 'CONCOMITANT', type: 'adjective', phonetic: '/kɒnˈkɒm.ɪ.tənt/',
+    question: 'Which is the correct usage of CONCOMITANT?',
+    correct: 2,
+    options: ['The policy was concomitant to the minister responsible.', 'The researcher concomitant her findings with prior studies.', 'Economic growth and concomitant environmental degradation are often observed together.', 'The results concomitant a new theoretical framework.'],
+    explanation: 'CONCOMITANT means naturally accompanying or associated with. Example: "Industrialisation and its concomitant social disruptions reshaped 19th-century societies." Often appears in formal academic and medical texts.' },
+  { word: 'HETEROGENEOUS', type: 'adjective', phonetic: '/ˌhet.ər.əˈdʒiː.ni.əs/',
+    question: 'A HETEROGENEOUS sample in research means:',
+    correct: 0,
+    options: ['A sample composed of diverse, varied elements or participants', 'A sample selected through random probability methods', 'A sample of identical or uniform characteristics', 'A sample drawn from a single geographic region'],
+    explanation: 'HETEROGENEOUS describes things that are diverse in character. Opposite of homogeneous. In research: "A heterogeneous sample increases the generalisability of findings." Greek: heteros (different) + genos (kind).' },
+  { word: 'HERMENEUTICS', type: 'noun', phonetic: '/ˌhɜː.mɪˈnjuː.tɪks/',
+    question: 'HERMENEUTICS primarily deals with:',
+    correct: 3,
+    options: ['The mathematical modeling of complex systems', 'The genetic inheritance of linguistic patterns', 'The psychological effects of linguistic exposure', 'The theory and methodology of interpretation, especially of texts'],
+    explanation: 'HERMENEUTICS is the art and science of interpretation — originally applied to biblical texts, now extended to all human expression. Key figure: Hans-Georg Gadamer. Central to qualitative research methodologies.' },
+  { word: 'EXACERBATE', type: 'verb', phonetic: '/ɪɡˈzæs.ə.beɪt/',
+    question: 'EXACERBATE means to:',
+    correct: 1,
+    options: ['Significantly reduce the severity of a problem', 'Make a problem, bad situation, or negative feeling worse', 'Carefully examine data for patterns or anomalies', 'Establish a formal relationship between two entities'],
+    explanation: 'EXACERBATE means to intensify or aggravate. Example: "Austerity measures exacerbated social inequality." Avoid confusing with "exasperate" (to irritate). Frequently used in economics, medicine, and political analysis.' },
+  { word: 'LACONIC', type: 'adjective', phonetic: '/ləˈkɒn.ɪk/',
+    question: 'A LACONIC style of writing is characterized by:',
+    correct: 2,
+    options: ['Elaborate and ornate use of figurative language', 'Lengthy and highly detailed descriptions of events', 'Using very few words; brief and concise expression', 'Ambiguous and deliberately unclear phrasing'],
+    explanation: 'LACONIC means using very few words. Derived from Laconia (Sparta) — Spartans were famous for brief, direct speech. In academic writing, a laconic thesis statement can be highly effective. Example: "The report was admirably laconic."' }
+];
+
+let vocabAnswered = false;
+function renderVocabQ() {
+  if (state.vocabIdx >= vocabData.length) { showVocabComplete(); return; }
+  vocabAnswered = false;
+  const q = vocabData[state.vocabIdx];
+  const pct = Math.round(((state.vocabIdx) / vocabData.length) * 100);
+  document.getElementById('vocab-progress').style.width = pct + '%';
+  document.getElementById('vocab-progress-label').textContent = `Question ${state.vocabIdx + 1} of ${vocabData.length}`;
+  document.getElementById('vocab-word').textContent = q.word;
+  document.getElementById('vocab-type').textContent = q.type;
+  document.getElementById('vocab-phonetic').textContent = q.phonetic;
+  document.getElementById('vocab-question-text').textContent = q.question;
+  const ul = document.getElementById('vocab-options');
+  ul.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.setAttribute('data-idx', i);
+    btn.setAttribute('aria-label', `Option ${letters[i]}: ${opt}`);
+    btn.innerHTML = `<span class="option-letter" aria-hidden="true">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectVocabAnswer(i);
+    li.appendChild(btn);
+    ul.appendChild(li);
+  });
+  const fb = document.getElementById('vocab-feedback');
+  fb.className = 'feedback-box'; fb.textContent = '';
+  document.getElementById('vocab-next-btn').disabled = true;
+  setTimeout(() => speakCurrentVocabQuestion(), 600);
+}
+function speakCurrentVocabQuestion() {
+  const q = vocabData[state.vocabIdx];
+  speak(`Word: ${q.word}. ${q.phonetic}. Part of speech: ${q.type}. Question: ${q.question}. Options: A: ${q.options[0]}. B: ${q.options[1]}. C: ${q.options[2]}. D: ${q.options[3]}.`);
+}
+function selectVocabAnswer(idx) {
+  if (vocabAnswered) return;
+  vocabAnswered = true;
+  state.total++;
+  const q = vocabData[state.vocabIdx];
+  const btns = document.querySelectorAll('#vocab-options .option-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('vocab-feedback');
+  if (idx === q.correct) {
+    state.correct++; state.vocabCorrect++;
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    fb.innerHTML = `<strong>✓ Correct!</strong> ${q.explanation}`;
+    playSound('correct');
+    speak(`Correct! ${q.explanation}`);
+    addXP(15); state.completed++;
+    checkBadge('first_vocab');
+    if (state.vocabCorrect >= 5) checkBadge('vocab_5');
+    if (state.vocabCorrect >= 10) checkBadge('vocab_master');
+  } else {
+    btns[idx].classList.add('incorrect');
+    btns[q.correct].classList.add('correct');
+    fb.className = 'feedback-box incorrect-fb show';
+    fb.innerHTML = `<strong>✗ Incorrect.</strong> The correct answer was: "${q.options[q.correct]}". ${q.explanation}`;
+    playSound('incorrect');
+    speak(`Incorrect. The correct answer was option ${['A','B','C','D'][q.correct]}: ${q.options[q.correct]}. ${q.explanation}`);
+    state.completed++;
+  }
+  document.getElementById('vocab-next-btn').disabled = false;
+  announce(idx === q.correct ? 'Correct answer!' : 'Incorrect. Correct answer highlighted.');
+}
+function nextVocabQuestion() {
+  state.vocabIdx++;
+  document.getElementById('vocab-q-card').style.display = 'block';
+  document.getElementById('vocab-complete').style.display = 'none';
+  renderVocabQ();
+}
+function showVocabComplete() {
+  document.getElementById('vocab-q-card').style.display = 'none';
+  document.getElementById('vocab-complete').style.display = 'block';
+  const pct = Math.round((state.vocabCorrect / vocabData.length) * 100);
+  const msg = `Vocabulary module complete! You scored ${state.vocabCorrect} out of ${vocabData.length} — ${pct}% accuracy.`;
+  document.getElementById('vocab-score-text').textContent = msg;
+  speak(msg);
+  if (pct >= 80) checkBadge('vocab_master');
+}
+function restartVocab() {
+  state.vocabIdx = 0; state.vocabCorrect = 0;
+  document.getElementById('vocab-q-card').style.display = 'block';
+  document.getElementById('vocab-complete').style.display = 'none';
+  renderVocabQ();
+}
+
+// ===================== GRAMMAR DATA =====================
+const grammarData = [
+  { type: 'multiple',
+    question: 'Select the sentence that correctly uses the subjunctive mood:',
+    options: ['If I was you, I would reconsider the argument.', 'If I were you, I would reconsider the argument.', 'If I am you, I would reconsider the argument.', 'If I be you, I would reconsider the argument.'],
+    correct: 1,
+    explanation: 'The subjunctive mood uses "were" (not "was") for hypothetical or contrary-to-fact conditions: "If I were you..." This is essential in formal academic writing.' },
+  { type: 'fill',
+    question: 'Complete the sentence with the correct form: "The study results ________ (publish) last year by the research team."',
+    answer: 'were published',
+    accept: ['were published', 'have been published'],
+    explanation: 'Passive voice: "were published" — the past passive is formed with "was/were + past participle." Use passive voice in academic writing to emphasize the action over the agent.' },
+  { type: 'multiple',
+    question: 'Which sentence demonstrates correct use of a relative clause?',
+    options: ['The professor, who research focuses on syntax, published a seminal paper.', 'The professor, whose research focuses on syntax, published a seminal paper.', 'The professor, which research focuses on syntax, published a seminal paper.', 'The professor, whom research focuses on syntax, published a seminal paper.'],
+    correct: 1,
+    explanation: '"Whose" is the possessive relative pronoun used for people. "Who" = subject; "whom" = object; "whose" = possessive. Example: "The scholar whose work influenced the field..." is correct.' },
+  { type: 'multiple',
+    question: 'Choose the sentence with the correct use of "however":',
+    options: ['"The data was collected however the findings were inconclusive."', '"The data was collected, however the findings were inconclusive."', '"The data was collected; however, the findings were inconclusive."', '"The data was collected, however; the findings were inconclusive."'],
+    correct: 2,
+    explanation: '"However" as a conjunctive adverb requires a semicolon before it and a comma after: "...collected; however, the findings..." This is a common academic writing error.' },
+  { type: 'fill',
+    question: 'Insert the correct academic hedging phrase: "The results ________ indicate a correlation between variables." (suggest, more formally)',
+    answer: 'appear to',
+    accept: ['appear to', 'seem to', 'would appear to', 'would seem to'],
+    explanation: 'Hedging language in academic writing: "appear to," "seem to," "may," "might," "could" — these signal epistemic caution and are essential in scholarly discourse to avoid overclaiming.' },
+  { type: 'multiple',
+    question: 'Which sentence correctly uses a parallel structure?',
+    options: ['The essay argues, analyses, and is presenting evidence for climate change.', 'The essay argues, analyses, and presents evidence for climate change.', 'The essay is arguing, analyses, and presents evidence for climate change.', 'The essay argues, analysing, and is presenting evidence for climate change.'],
+    correct: 1,
+    explanation: 'Parallel structure requires consistent grammatical form: "argues, analyses, and presents" (all simple present). Parallelism is essential in academic writing for clarity and coherence.' },
+  { type: 'multiple',
+    question: 'Which is the most appropriate academic register for a formal research paper?',
+    options: ['"Lots of scientists think this theory is pretty much right."', '"A considerable body of scholarship supports the validity of this theoretical framework."', '"Everyone knows that this theory works in most situations."', '"This theory is super relevant to what we\'re talking about."'],
+    correct: 1,
+    explanation: 'Academic register avoids colloquialisms ("lots of," "pretty much"), generalizations ("everyone knows"), and informal expressions. Use formal, precise vocabulary and impersonal constructions.' },
+  { type: 'fill',
+    question: 'Complete with the correct article: "________ evidence presented in Chapter 3 contradicts the hypothesis."',
+    answer: 'The',
+    accept: ['the', 'The'],
+    explanation: 'Use the definite article "The" when referring to specific, previously identified information. "The evidence presented in Chapter 3" refers to specific evidence — use "the." "A" would imply non-specific, unidentified evidence.' }
+];
+
+function renderGrammarQ() {
+  if (state.grammarIdx >= grammarData.length) { showGrammarComplete(); return; }
+  state.grammarAnswered = false;
+  const q = grammarData[state.grammarIdx];
+  const pct = Math.round((state.grammarIdx / grammarData.length) * 100);
+  document.getElementById('grammar-progress').style.width = pct + '%';
+  document.getElementById('grammar-progress-label').textContent = `Challenge ${state.grammarIdx + 1} of ${grammarData.length}`;
+  document.getElementById('grammar-question').textContent = q.question;
+  document.getElementById('grammar-feedback').className = 'feedback-box';
+  document.getElementById('grammar-feedback').textContent = '';
+  document.getElementById('grammar-next').disabled = true;
+
+  const area = document.getElementById('grammar-input-area');
+  area.innerHTML = '';
+  if (q.type === 'multiple') {
+    document.getElementById('grammar-submit').style.display = 'none';
+    const ul = document.createElement('ul');
+    ul.className = 'options-list'; ul.setAttribute('role', 'radiogroup');
+    ul.setAttribute('aria-label', 'Grammar answer choices');
+    const letters = ['A','B','C','D'];
+    q.options.forEach((opt, i) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.setAttribute('aria-label', `Option ${letters[i]}: ${opt}`);
+      btn.innerHTML = `<span class="option-letter" aria-hidden="true">${letters[i]}</span>${opt}`;
+      btn.onclick = () => selectGrammarMultiple(i);
+      li.appendChild(btn); ul.appendChild(li);
+    });
+    area.appendChild(ul);
+  } else {
+    document.getElementById('grammar-submit').style.display = 'inline-flex';
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = `
+      <label for="grammar-fill" style="font-size:0.9rem;color:var(--text2);display:block;margin-bottom:8px;">Type your answer:</label>
+      <input type="text" id="grammar-fill" class="fill-blank-input" 
+        placeholder="Your answer here..." 
+        aria-label="Fill in the blank answer"
+        autocomplete="off" autocorrect="off" spellcheck="false"
+        style="width:100%;max-width:400px;"
+      />
+    `;
+    area.appendChild(wrapper);
+    document.getElementById('grammar-fill').addEventListener('keydown', e => {
+      if (e.key === 'Enter') submitGrammar();
+    });
+  }
+  setTimeout(() => speakCurrentGrammar(), 500);
+}
+function speakCurrentGrammar() {
+  const q = grammarData[state.grammarIdx];
+  if (q.type === 'multiple') {
+    speak(`${q.question} Options: A: ${q.options[0]}. B: ${q.options[1]}. C: ${q.options[2]}. D: ${q.options[3]}.`);
+  } else {
+    speak(q.question);
+  }
+}
+function selectGrammarMultiple(idx) {
+  if (state.grammarAnswered) return;
+  state.grammarAnswered = true;
+  state.total++;
+  const q = grammarData[state.grammarIdx];
+  const btns = document.querySelectorAll('#grammar-input-area .option-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('grammar-feedback');
+  if (idx === q.correct) {
+    state.correct++;
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    fb.innerHTML = `<strong>✓ Correct!</strong> ${q.explanation}`;
+    playSound('correct');
+    speak(`Correct! ${q.explanation}`);
+    addXP(20); state.completed++;
+    checkBadge('first_grammar');
+  } else {
+    btns[idx].classList.add('incorrect');
+    btns[q.correct].classList.add('correct');
+    fb.className = 'feedback-box incorrect-fb show';
+    fb.innerHTML = `<strong>✗ Incorrect.</strong> ${q.explanation}`;
+    playSound('incorrect');
+    speak(`Incorrect. ${q.explanation}`);
+    state.completed++;
+  }
+  document.getElementById('grammar-next').disabled = false;
+}
+function submitGrammar() {
+  if (state.grammarAnswered) return;
+  const q = grammarData[state.grammarIdx];
+  if (q.type !== 'fill') return;
+  const input = document.getElementById('grammar-fill');
+  if (!input) return;
+  const val = input.value.trim().toLowerCase();
+  const correct = q.accept.some(a => a.toLowerCase() === val);
+  state.grammarAnswered = true; state.total++;
+  const fb = document.getElementById('grammar-feedback');
+  if (correct) {
+    state.correct++;
+    input.classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    fb.innerHTML = `<strong>✓ Correct!</strong> ${q.explanation}`;
+    playSound('correct');
+    speak(`Correct! ${q.explanation}`);
+    addXP(20); state.completed++;
+    checkBadge('first_grammar');
+  } else {
+    input.classList.add('incorrect');
+    fb.className = 'feedback-box incorrect-fb show';
+    fb.innerHTML = `<strong>✗ Incorrect.</strong> Accepted answers: "${q.accept.join('" or "')}" — ${q.explanation}`;
+    playSound('incorrect');
+    speak(`Incorrect. An accepted answer was: ${q.accept[0]}. ${q.explanation}`);
+    state.completed++;
+  }
+  input.disabled = true;
+  document.getElementById('grammar-next').disabled = false;
+}
+function nextGrammar() {
+  state.grammarIdx++;
+  renderGrammarQ();
+}
+function showGrammarComplete() {
+  document.getElementById('grammar-card').style.display = 'none';
+  document.getElementById('grammar-complete').style.display = 'block';
+  const msg = `Grammar challenge complete! Excellent academic writing practice.`;
+  document.getElementById('grammar-score-text').textContent = msg;
+  speak(msg);
+  checkBadge('grammar_master');
+}
+function restartGrammar() {
+  state.grammarIdx = 0; state.grammarAnswered = false;
+  document.getElementById('grammar-card').style.display = 'block';
+  document.getElementById('grammar-complete').style.display = 'none';
+  renderGrammarQ();
+}
+
+// ===================== LISTENING DATA =====================
+const passages = [
+  {
+    title: 'Passage 1: Critical Thinking in Academic Discourse',
+    context: 'Undergraduate Philosophy lecture excerpt — Duration: approx. 45 seconds',
+    text: `Critical thinking is not merely the ability to find fault in arguments — it is the disciplined process of actively and skillfully conceptualising, applying, analysing, and evaluating information gathered from observation, experience, or reasoning. In academic discourse, we distinguish between two types of reasoning: deductive reasoning, which moves from general principles to specific conclusions, and inductive reasoning, which moves from specific observations toward broader generalisations. A scholar who conflates these two modes risks committing fundamental epistemological errors in their research. The ability to identify hidden assumptions within an argument is perhaps the most valuable skill a university student can develop.`,
+    questions: [
+      { q: 'According to the passage, what does critical thinking primarily involve?', opts: ['Finding mistakes in other people\'s arguments only', 'The disciplined process of conceptualising, analysing, and evaluating information', 'Memorising philosophical principles for application', 'Learning to debate effectively in academic settings'], correct: 1 },
+      { q: 'What is the key difference between deductive and inductive reasoning as stated in the passage?', opts: ['Deductive is less reliable than inductive reasoning', 'Deductive moves from general to specific; inductive moves from specific to general', 'Inductive reasoning is used only in science', 'Both methods are identical in their approach'], correct: 1 },
+      { q: 'What does the passage identify as the most valuable skill for university students?', opts: ['The ability to write long, detailed essays', 'Mastery of formal citation and referencing systems', 'The ability to identify hidden assumptions within arguments', 'Speed-reading academic journal articles'], correct: 2 }
+    ]
+  }
+];
+
+let listenQIdx = 0;
+let listenAnswered = false;
+function initListen() {
+  const p = passages[0];
+  document.getElementById('listen-title').textContent = p.title;
+  document.getElementById('listen-context').textContent = p.context;
+  document.getElementById('transcript-text').textContent = p.text;
+  listenQIdx = 0; listenAnswered = false;
+  renderListenQ();
+}
+function renderListenQ() {
+  const p = passages[0];
+  if (listenQIdx >= p.questions.length) {
+    document.getElementById('listen-q-text').textContent = 'Listening module complete! Great comprehension work.';
+    document.getElementById('listen-options').innerHTML = '';
+    speak('Listening comprehension complete. Well done!');
+    addXP(25); state.completed++;
+    checkBadge('listener');
+    return;
+  }
+  listenAnswered = false;
+  const q = p.questions[listenQIdx];
+  document.getElementById('listen-q-text').textContent = `Q${listenQIdx + 1}: ${q.q}`;
+  const ul = document.getElementById('listen-options');
+  ul.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.setAttribute('aria-label', `Option ${letters[i]}: ${opt}`);
+    btn.innerHTML = `<span class="option-letter" aria-hidden="true">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectListenAnswer(i);
+    li.appendChild(btn); ul.appendChild(li);
+  });
+  document.getElementById('listen-feedback').className = 'feedback-box';
+  document.getElementById('listen-next').disabled = true;
+  setTimeout(() => speak(`Question ${listenQIdx + 1}: ${q.q}. Options: A: ${q.opts[0]}. B: ${q.opts[1]}. C: ${q.opts[2]}. D: ${q.opts[3]}.`), 400);
+}
+function selectListenAnswer(idx) {
+  if (listenAnswered) return;
+  listenAnswered = true; state.total++;
+  const q = passages[0].questions[listenQIdx];
+  const btns = document.querySelectorAll('#listen-options .option-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('listen-feedback');
+  if (idx === q.correct) {
+    state.correct++;
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    fb.innerHTML = '<strong>✓ Correct!</strong> Excellent comprehension.';
+    playSound('correct'); speak('Correct! Excellent comprehension.');
+  } else {
+    btns[idx].classList.add('incorrect');
+    btns[q.correct].classList.add('correct');
+    fb.className = 'feedback-box incorrect-fb show';
+    fb.innerHTML = `<strong>✗ Incorrect.</strong> Review the transcript for the correct answer.`;
+    playSound('incorrect'); speak('Incorrect. Review the transcript.');
+  }
+  document.getElementById('listen-next').disabled = false;
+}
+function nextListenQ() { listenQIdx++; renderListenQ(); }
+function playPassage() {
+  const p = passages[0];
+  document.getElementById('play-btn').textContent = '⏸ Playing...';
+  speak(p.text);
+  setTimeout(() => { document.getElementById('play-btn').innerHTML = '▶ Play Passage'; }, p.text.length * 50);
+}
+function replayPassage() { speechSynthesis.cancel(); playPassage(); }
+function speakTranscript() { speak(passages[0].text); }
+function toggleTranscript() {
+  state.transcriptVisible = !state.transcriptVisible;
+  const box = document.getElementById('transcript-box');
+  const btn = document.getElementById('transcript-toggle');
+  box.style.display = state.transcriptVisible ? 'block' : 'none';
+  btn.textContent = state.transcriptVisible ? 'Hide Transcript' : 'Show Transcript';
+  btn.setAttribute('aria-expanded', String(state.transcriptVisible));
+}
+
+// ===================== WRITING DATA =====================
+const writingData = [
+  { sentence: '"In my opinion, I think that the data clearly shows that climate change is a very big problem."',
+    instruction: 'Identify the primary academic writing problem with this sentence:',
+    options: ['Incorrect use of passive voice', 'Redundant hedging and informal register ("In my opinion, I think", "very big")', 'Missing a citation for the claim about climate change', 'Incorrect subject-verb agreement'],
+    correct: 1,
+    explanation: '"In my opinion, I think" is redundant. "Very big" is informal. Academic writing avoids first-person hedging phrases and uses precise vocabulary: "The data demonstrates that climate change constitutes a significant threat."' },
+  { sentence: '"Many scholars have argued about this theory for a long time and it is still debated today."',
+    instruction: 'What improvement would most strengthen this sentence academically?',
+    options: ['Change "scholars" to "people"', 'Add specific citations and replace vague references with precise temporal/scholarly context', 'Remove "have argued" and use simple present tense', 'Add an exclamation mark to emphasize importance'],
+    correct: 1,
+    explanation: 'Vague references ("many scholars," "for a long time") weaken academic credibility. Strengthen with specific attribution: "Smith (2019) and Jones (2021) have argued... The debate dates to Kuhn\'s (1962) foundational work."' },
+  { sentence: '"The experiment was done by the scientists in the laboratory to test the hypothesis."',
+    instruction: 'This sentence is grammatically correct but academically weak. Why?',
+    options: ['It incorrectly uses passive voice', 'It uses passive voice where active voice would be stronger and more direct', 'It lacks a conjunction to connect the clauses', 'The verb tense is inconsistent'],
+    correct: 1,
+    explanation: 'While passive voice is acceptable in methods sections, "The experiment was done... to test" is weak. Stronger: "The researchers conducted a laboratory experiment to test the hypothesis." Be intentional about active vs. passive voice choices.' },
+  { sentence: '"This essay will look at whether or not globalization has been good or bad for developing countries."',
+    instruction: 'What academic writing convention does this sentence violate?',
+    options: ['The sentence is too long for a thesis statement', 'It uses informal language and binary framing; lacks precision and scholarly register', 'It should use passive voice instead of active voice', 'The future tense is inappropriate for academic essays'],
+    correct: 1,
+    explanation: 'Improved: "This essay critically examines the ambivalent economic and social effects of globalisation on developing nations." Avoid "look at," "good or bad," "or not" — these weaken academic credibility.' },
+  { sentence: '"Furthermore, the data proves that the null hypothesis must be rejected with 100% certainty."',
+    instruction: 'Identify the statistical/academic language error in this sentence:',
+    options: ['"Furthermore" is not an appropriate academic transition', '"Data" should be used as a plural noun', '"Proves" and "100% certainty" — overstatement; data supports conclusions probabilistically, not with absolute proof', 'The null hypothesis cannot be rejected in any scientific study'],
+    correct: 2,
+    explanation: 'Science deals in probabilities, not certainties. Academic writing requires hedging: "The data provides strong evidence to reject the null hypothesis at p < 0.05." Never write "proves" or "100% certainty" in quantitative research.' },
+  { sentence: '"According to Smith, who is a very famous professor at Harvard University, education is the key to success."',
+    instruction: 'What is the main academic writing problem here?',
+    options: ['The sentence is too short', 'Ad hominem appeal and vague claim; credentials and vague assertions do not constitute academic evidence', 'The verb tense is incorrect', '"According to" is not an appropriate citation phrase'],
+    correct: 1,
+    explanation: 'Academic writing requires specific evidence, not appeals to authority. Replace with: "Smith (2020, p. 45) argues that sustained investment in education yields measurable long-term socioeconomic benefits." Specific page references and quotable claims are expected.' }
+];
+
+function renderWritingQ() {
+  const area = document.getElementById('writing-area');
+  if (state.writingIdx >= writingData.length) {
+    const qEl = document.getElementById('writing-area').querySelector('.quiz-question');
+    if (qEl) qEl.style.display = 'none';
+    document.getElementById('writing-complete').style.display = 'block';
+    const pct = Math.round((state.writingCorrect / writingData.length) * 100);
+    const msg = `Writing workshop complete! ${state.writingCorrect} of ${writingData.length} correct — ${pct}% accuracy.`;
+    document.getElementById('writing-score-text').textContent = msg;
+    speak(msg);
+    checkBadge('writer');
+    return;
+  }
+  const q = writingData[state.writingIdx];
+  const pct = Math.round((state.writingIdx / writingData.length) * 100);
+  document.getElementById('writing-progress').style.width = pct + '%';
+  document.getElementById('writing-q-progress').textContent = `Exercise ${state.writingIdx + 1} of ${writingData.length}`;
+  document.getElementById('writing-sentence').textContent = q.sentence;
+  document.getElementById('writing-instruction').textContent = q.instruction;
+  document.getElementById('writing-feedback').className = 'feedback-box';
+  document.getElementById('writing-feedback').textContent = '';
+  document.getElementById('writing-next').disabled = true;
+
+  const ul = document.getElementById('writing-options');
+  ul.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.setAttribute('aria-label', `Option ${letters[i]}: ${opt}`);
+    btn.innerHTML = `<span class="option-letter" aria-hidden="true">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectWriting(i);
+    li.appendChild(btn); ul.appendChild(li);
+  });
+  setTimeout(() => speakCurrentWriting(), 500);
+}
+function speakCurrentWriting() {
+  const q = writingData[state.writingIdx];
+  speak(`Sentence: ${q.sentence}. ${q.instruction}. Options: A: ${q.options[0]}. B: ${q.options[1]}. C: ${q.options[2]}. D: ${q.options[3]}.`);
+}
+function selectWriting(idx) {
+  const btns = document.querySelectorAll('#writing-options .option-btn');
+  if (!btns.length || btns[0].disabled) return;
+  state.total++;
+  btns.forEach(b => b.disabled = true);
+  const q = writingData[state.writingIdx];
+  const fb = document.getElementById('writing-feedback');
+  if (idx === q.correct) {
+    state.correct++; state.writingCorrect++;
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    fb.innerHTML = `<strong>✓ Correct!</strong> ${q.explanation}`;
+    playSound('correct'); speak(`Correct! ${q.explanation}`);
+    addXP(30); state.completed++;
+  } else {
+    btns[idx].classList.add('incorrect');
+    btns[q.correct].classList.add('correct');
+    fb.className = 'feedback-box incorrect-fb show';
+    fb.innerHTML = `<strong>✗ Incorrect.</strong> ${q.explanation}`;
+    playSound('incorrect'); speak(`Incorrect. ${q.explanation}`);
+    state.completed++;
+  }
+  document.getElementById('writing-next').disabled = false;
+  updateXPDisplay();
+}
+function nextWriting() { state.writingIdx++; renderWritingQ(); }
+function restartWriting() {
+  state.writingIdx = 0; state.writingCorrect = 0;
+  const qc = document.querySelector('#writing-area .quiz-question');
+  if (qc) qc.style.display = 'block';
+  document.getElementById('writing-complete').style.display = 'none';
+  renderWritingQ();
+}
+
+// ===================== BADGES =====================
+const BADGES = [
+  { id: 'first_vocab', icon: '📖', name: 'First Word', desc: 'Answer first vocabulary question', earned: false },
+  { id: 'vocab_5', icon: '📚', name: 'Word Collector', desc: 'Answer 5 vocab questions correctly', earned: false },
+  { id: 'vocab_master', icon: '🏅', name: 'Vocabulary Master', desc: 'Complete vocabulary module', earned: false },
+  { id: 'first_grammar', icon: '✏️', name: 'Grammar Initiate', desc: 'Answer first grammar challenge', earned: false },
+  { id: 'grammar_master', icon: '🎓', name: 'Grammar Scholar', desc: 'Complete grammar module', earned: false },
+  { id: 'listener', icon: '🎧', name: 'Attentive Ear', desc: 'Complete listening module', earned: false },
+  { id: 'writer', icon: '📝', name: 'Academic Writer', desc: 'Complete writing workshop', earned: false },
+  { id: 'level_up', icon: '⬆️', name: 'Rising Scholar', desc: 'Reach Level 2', earned: false },
+  { id: 'streak_3', icon: '🔥', name: 'Streak Master', desc: 'Maintain a 3-day streak', earned: false },
+  { id: 'perfectionist', icon: '⭐', name: 'Perfectionist', desc: 'Score 100% on any module', earned: false }
+];
+function checkBadge(id) {
+  const badge = BADGES.find(b => b.id === id);
+  if (!badge || badge.earned) return;
+  badge.earned = true;
+  const earned = BADGES.filter(b => b.earned).length;
+  document.getElementById('home-badges').textContent = earned;
+  playSound('badge');
+  speak(`Achievement unlocked: ${badge.name}! ${badge.desc}`, true);
+  announce(`Badge earned: ${badge.name}`);
+  renderBadges();
+}
+function renderBadges() {
+  const earned = BADGES.filter(b => b.earned).length;
+  document.getElementById('badges-earned').textContent = earned;
+  document.getElementById('badges-streak').textContent = state.streak;
+  const grid = document.getElementById('badge-grid');
+  grid.innerHTML = '';
+  BADGES.forEach(b => {
+    const div = document.createElement('div');
+    div.className = 'badge-item' + (b.earned ? ' earned' : '');
+    div.setAttribute('role', 'listitem');
+    div.setAttribute('tabindex', '0');
+    const status = b.earned ? 'Earned' : 'Locked';
+    div.setAttribute('aria-label', `${b.name}: ${b.desc}. Status: ${status}`);
+    div.innerHTML = `
+      <div class="badge-icon" aria-hidden="true">${b.icon}</div>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-desc">${b.desc}</div>
+    `;
+    div.onclick = () => speak(`${b.name}. ${b.desc}. ${b.earned ? 'Earned.' : 'Not yet earned.'}`);
+    grid.appendChild(div);
+  });
+}
+
+// ===================== KEYBOARD SHORTCUTS =====================
+document.addEventListener('keydown', e => {
+  const panels = ['home','vocab','grammar','listen','writing','badges'];
+  const activePanel = panels.find(p => document.getElementById('panel-' + p).classList.contains('active'));
+  if (e.key === 'h' || e.key === 'H') {
+    if (activePanel === 'vocab') speakCurrentVocabQuestion();
+    else if (activePanel === 'grammar') speakCurrentGrammar();
+    else if (activePanel === 'writing') speakCurrentWriting();
+  }
+  if (!e.ctrlKey && !e.altKey && !e.metaKey) {
+    const tagName = document.activeElement.tagName;
+    if (tagName === 'INPUT' || tagName === 'TEXTAREA') return;
+    if (['1','2','3','4'].includes(e.key)) {
+      const idx = parseInt(e.key) - 1;
+      let btns = [];
+      if (activePanel === 'vocab') btns = document.querySelectorAll('#vocab-options .option-btn');
+      else if (activePanel === 'grammar') btns = document.querySelectorAll('#grammar-input-area .option-btn');
+      else if (activePanel === 'listen') btns = document.querySelectorAll('#listen-options .option-btn');
+      else if (activePanel === 'writing') btns = document.querySelectorAll('#writing-options .option-btn');
+      if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+    }
+    if (e.key === 'p' || e.key === 'P') {
+      if (activePanel === 'listen') playPassage();
+    }
+    if (e.key === 'r' || e.key === 'R') {
+      if (activePanel === 'listen') replayPassage();
+    }
+  }
+});
+
+// ===================== TAB KEYBOARD NAV =====================
+document.querySelectorAll('.tab-btn').forEach((btn, i, arr) => {
+  btn.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { arr[(i + 1) % arr.length].focus(); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { arr[(i - 1 + arr.length) % arr.length].focus(); e.preventDefault(); }
+    if (e.key === 'Home') { arr[0].focus(); e.preventDefault(); }
+    if (e.key === 'End') { arr[arr.length - 1].focus(); e.preventDefault(); }
+  });
+});
+
+// ===================== INIT =====================
+window.addEventListener('load', () => {
+  speechSynthesis.getVoices();
+  renderVocabQ();
+  renderBadges();
+  updateXPDisplay();
+  setTimeout(() => {
+    speak('Welcome to LinguaQuest — Academic English for All. This platform is fully accessible. Navigate with Tab key, Arrow keys, and Enter. Press H to hear any question again. Press 1 through 4 to select answer options. Audio feedback confirms every answer. Press the Audio button in the header to toggle sound. Starting on the Home dashboard. Use the navigation tabs to access Vocabulary, Grammar, Listening, Writing, and Achievements modules. Good luck on your academic English journey!', true);
+  }, 1000);
+});
+</script>
+</body>
+</html>
